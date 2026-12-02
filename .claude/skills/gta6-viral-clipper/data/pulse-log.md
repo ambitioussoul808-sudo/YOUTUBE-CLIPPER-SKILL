@@ -1122,3 +1122,6 @@
 
 ## Pulse 2026-12-02 22:26 UTC: 0 new
 - Nothing new this scan (all results were duplicates of earlier finds).
+
+## Pulse 2026-12-02 23:25 UTC: 1 new
+- ▶ **USE FIRST** **40/100** [LOG] Grand Theft Auto 6 Launch Update patch notes fix game crashes & story progress bugs (update · undated): https://shacknews.com/article/151462/gta-6-launch-update-patch-notes
