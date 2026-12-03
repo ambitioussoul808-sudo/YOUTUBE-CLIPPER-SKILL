@@ -1,2 +1,2 @@
-### GTA 6 Pulse digest · 2026-12-03 03:25 UTC
-- ▶ **USE FIRST** **45/100** [LOG] Japanese VTuber actually escapes GTA 6's impossible 6-star wanted level (streamer-moment · undated): https://www.dexerto.com/gta/japanese-vtuber-actually-escapes-gta-6s-impossible-6-star-wanted-level-3431071/
+### GTA 6 Pulse digest · 2026-12-03 04:25 UTC
+- Nothing new this scan (all results were duplicates of earlier finds).
