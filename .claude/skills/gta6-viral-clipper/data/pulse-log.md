@@ -1199,3 +1199,6 @@
 
 ## Pulse 2026-12-04 00:25 UTC: 1 new
 - ▶ **USE FIRST** **40/100** [LOG] GTA 6 graphics downgrade claims after patches; Digital Foundry analyzes; PS5 settings trick reportedly restores visuals (drama · 60h old): https://digitaltrends.com/gaming/rockstar-rolls-out-117-fixes-for-gta-6-ends-up-downgrading-visuals-on-gaming-consoles
+
+## Pulse 2026-12-04 01:25 UTC: 0 new
+- Nothing new this scan (all results were duplicates of earlier finds).
