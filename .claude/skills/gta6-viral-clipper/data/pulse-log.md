@@ -1358,3 +1358,6 @@
 
 ## Pulse 2026-12-06 05:25 UTC: 1 new
 - ▶ **USE FIRST** **40/100** [LOG] Rockstar patched GTA 6's first-person glitch, but players found another way hours afterwards (update · undated): https://ibtimes.co.uk/gta-6-players-discover-new-first-person-camera-glitch-1836270
+
+## Pulse 2026-12-06 06:24 UTC: 0 new
+- Nothing new this scan (all results were duplicates of earlier finds).
