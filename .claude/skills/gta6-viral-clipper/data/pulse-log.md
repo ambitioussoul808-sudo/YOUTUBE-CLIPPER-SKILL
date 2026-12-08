@@ -1514,3 +1514,8 @@
 
 ## Pulse 2026-12-08 09:24 UTC: 0 new
 - Nothing new this scan (all results were duplicates of earlier finds).
+
+## Pulse 2026-12-08 10:25 UTC: 3 new
+- ▶ **USE FIRST** **20/100** [LOG] CoD streamer PrincessUnicorn refunds GTA 6 over her morals; clips of her struggling with controls go viral (streamer-moment · 5d old): https://www.dexerto.com/gta/cod-streamer-refunds-gta-6-over-her-morals-as-clips-struggling-with-controls-go-viral-3434012/
+- 2. **5/100** [LOG] MrBeast asks if NickEh30's GTA 6 clips are edited (streamer-moment · 10d old): https://www.ibtimes.co.uk/mrbeast-asks-if-nickeh30s-gta-6-clips-are-edited-after-streamer-tells-critics-somethings-wrong-1835696
+- 3. **0/100** [LOG] GTA 6 shatters streaming records with 420M hours watched in week one as BurntPeanut and IShowSpeed dominate (drama · 11d old): https://www.dexerto.com/gta/gta-6-shatters-streaming-records-with-420m-hours-watched-as-burntpeanut-ishowspeed-dominate-3431545/
