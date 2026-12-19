@@ -2296,3 +2296,7 @@
 
 ## Pulse 2026-12-19 04:24 UTC: 0 new
 - Nothing new this scan (all results were duplicates of earlier finds).
+
+## Pulse 2026-12-19 05:25 UTC: 2 new
+- ▶ **USE FIRST** **25/100** [LOG] GTA 6 Online reportedly won't launch until summer 2027; Rockstar skips GTA Online December DLC (+2 more outlets) (rumor · undated · 3 outlets): https://www.pcquest.com/gaming/rockstar-skips-gta-online-december-dlc-amid-gta-6-online-delay-rumors-and-weekly-update-launch-12888552
+- 2. **5/100** [LOG] GTA Online holiday update: free Maibatsu MonstroCiti from Dec 17, snow, Yeti hunt (+1 more outlet) (update · 16d old · 2 outlets): https://worthplaying.com/article/2026/12/3/news/151576-grand-theft-auto-online-update-adds-free-maibatsu-monstrociti-yeti-hunt-festive-gifts-snowball-deathmatches-and-more/
