@@ -153,6 +153,9 @@ def render(spec, out_dir):
                 break
             kept.append(wl)
             h += step
+        if len(kept) < len(wrapped):
+            print(f"WARNING: '{spec.get('name') or spec['headline']}' fits only {len(kept)} of "
+                  f"{len(wrapped)} bullets; shorten the copy or drop the subhead.", file=sys.stderr)
         pad = 36
         d.rounded_rectangle([M, y, W - M, y + h + pad * 2 - 22], radius=18, fill=C["panel"] + (255,))
         y += pad
