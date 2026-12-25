@@ -1,26 +1,25 @@
 #!/usr/bin/env python3
-"""Render "Sovereign Deco Glow" pins: the Intentional Empire hybrid house style.
+"""Render "Sovereign Deco Glow" pins (v2): the Intentional Empire house style.
 
-It fuses two existing house methods:
-  * Launch plates (deco): gold double hairline frame with fan corners, letter-spaced
-    wordmark, one engraved gold line-art motif per pin, CTA asset name at the foot.
+Fuses the two house methods:
+  * Launch plates (deco): gold double frame with stepped fan corners, letter-spaced
+    wordmark, one engraved gold motif per pin, CTA asset name at the foot.
   * Carousel slides (glow): midnight-to-emerald glow field, ivory Fraunces headline with
-    two contrast accent words, a supporting line, a ghost numeral, a series counter,
-    and a gold letter-spaced tagline over the handle.
+    two contrast accent words, a supporting line, a gold tagline over the handle.
+v2 adds metallic gold foil with bloom, a deco arch window with a sunburst behind each
+motif, a guilloche rosette, gold dust and sparkles. No numerals are drawn on the image.
 
 Usage:
-  python3 render_deco_pin.py specs.json --out ./pins
+  python3 render_deco_pin.py specs.json --out ./pins [--only NAME]
 
 Spec (one object or a list):
   {
     "name": "loop-1",
-    "counter": "1/3",            # top-right series counter
-    "ghost": "1",                # big faint numeral (optional)
     "headline": "The forecast never gets *written* _down._",
-                                 # *word* = Antique Gold italic, _word_ = Emerald Mint
-    "sub": "Question 1: ...",    # supporting line (optional; "" keeps the pure launch look)
-    "motif": "receipt",          # see MOTIFS below
-    "tagline": "THE LOOP RECEIPT"  # CTA asset name, set in gold caps at the foot
+                                   # *word* = gold-foil italic, _word_ = Emerald Mint
+    "sub": "Supporting line",      # optional ("" for the pure launch-plate look)
+    "motif": "receipt",            # see MOTIFS
+    "tagline": "THE LOOP RECEIPT"  # CTA asset name in gold caps at the foot
   }
 Colors come from ../brand.json; fonts from ../assets/fonts (Fraunces + Arimo, SIL OFL).
 """
@@ -32,15 +31,15 @@ import re
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 BRAND = json.load(open(os.path.join(ROOT, "brand.json"), encoding="utf-8"))
 FONTS = os.path.join(ROOT, "assets", "fonts")
 W, H = BRAND["rules"]["pin_size"]
-S = 2                      # supersample factor (drawn at 2x, downsampled for smooth line art)
-MX = 96                    # content margin (1x)
+S = 2          # supersample factor
+MX = 92        # content margin (1x)
 
 
 def rgb(name, a=255):
@@ -60,63 +59,125 @@ def F(name, size):
     return ImageFont.truetype(os.path.join(FONTS, name), int(size * S))
 
 
-# ---------------------------------------------------------------- field (glow method)
-def field():
+def blank(mode="RGBA"):
+    return Image.new(mode, (W * S, H * S), 0 if mode == "L" else (0, 0, 0, 0))
+
+
+# ---------------------------------------------------------------- field
+def field(seed):
     w, h = W * S, H * S
     y = np.linspace(0, 1, h)[:, None]
     x = np.linspace(0, 1, w)[None, :]
-    top = np.array(C["night"][:3], float)
-    mid = np.array(C["navy"][:3], float)
-    t = np.clip(y * 1.3, 0, 1)
-    base = top * (1 - t)[..., None] + mid * t[..., None]
-    base = np.broadcast_to(base, (h, w, 3)).copy()
-    # emerald glow rising from the lower left (carousel method)
-    gx, gy, r = 0.30, 0.86, 0.62
-    d = np.sqrt(((x - gx) * (w / h)) ** 2 + (y - gy) ** 2) / r
-    g = np.clip(1 - d, 0, 1) ** 2.2
-    glow = np.array([16, 138, 108], float)
-    base = base * (1 - 0.78 * g[..., None]) + glow * (0.78 * g[..., None])
-    # faint second sapphire bloom upper right for depth
-    d2 = np.sqrt(((x - 0.92) * (w / h)) ** 2 + (y - 0.12) ** 2) / 0.45
-    g2 = np.clip(1 - d2, 0, 1) ** 2
-    base = base * (1 - 0.25 * g2[..., None]) + np.array([18, 36, 84], float) * (0.25 * g2[..., None])
-    # fine grain
-    rng = np.random.default_rng(7)
-    base += rng.normal(0, 2.2, base.shape)
+    top, mid = np.array(C["night"][:3], float), np.array(C["navy"][:3], float)
+    t = np.clip(y * 1.25, 0, 1)
+    base = np.broadcast_to(top * (1 - t)[..., None] + mid * t[..., None], (h, w, 3)).copy()
+    asp = w / h
+    for gx, gy, r, amt, col in ((0.28, 0.90, 0.66, 0.80, (16, 140, 110)), (0.85, 1.02, 0.45, 0.35, (12, 96, 92)),
+                                (0.90, 0.10, 0.48, 0.25, (20, 40, 92))):
+        d = np.sqrt(((x - gx) * asp) ** 2 + (y - gy) ** 2) / r
+        g = (np.clip(1 - d, 0, 1) ** 2.1)[..., None] * amt
+        base = base * (1 - g) + np.array(col, float) * g
+    v = np.sqrt(((x - 0.5) * 1.1) ** 2 + ((y - 0.5) * 0.9) ** 2)
+    base *= (1 - 0.35 * np.clip(v - 0.35, 0, 1) ** 1.4)[..., None]
+    base += np.random.default_rng(seed).normal(0, 2.0, base.shape)
     return Image.fromarray(np.clip(base, 0, 255).astype("uint8"), "RGB").convert("RGBA")
 
 
-# ---------------------------------------------------------------- frame (deco method)
-def fan_corner(d, x, y, sx, sy, col):
-    """Art-deco fan in a corner. sx, sy = +1/-1 pointing inward."""
-    u = S
-    r = 46
-    for k in range(6):
-        a = math.radians(8 + k * 14.8)
-        x2 = x + sx * r * math.cos(a)
-        y2 = y + sy * r * math.sin(a)
-        d.line([(x * u, y * u), (x2 * u, y2 * u)], fill=col, width=int(1.2 * u))
-    bbox = [(x - r) * u, (y - r) * u, (x + r) * u, (y + r) * u]
-    start = {(1, 1): 0, (-1, 1): 90, (-1, -1): 180, (1, -1): 270}[(sx, sy)]
-    d.arc(bbox, start, start + 90, fill=col, width=int(1.4 * u))
-    # stepped notch
-    for i, off in enumerate((58, 66)):
-        d.line([((x + sx * off) * u, y * u), ((x + sx * off) * u, (y + sy * 8 * (i + 1)) * u)], fill=col, width=int(1.2 * u))
-        d.line([(x * u, (y + sy * off) * u), ((x + sx * 8 * (i + 1)) * u, (y + sy * off) * u)], fill=col, width=int(1.2 * u))
+def foil_texture(seed=3):
+    """Brushed metallic gold: diagonal light bands between deep and pale gold."""
+    w, h = W * S, H * S
+    y = np.linspace(0, 1, h)[:, None]
+    x = np.linspace(0, 1, w)[None, :]
+    t = y * 3.1 + x * 1.2
+    band = 0.5 + 0.5 * np.sin(t * math.tau) * 0.75 + 0.25 * np.sin(t * math.tau * 2.7 + 1.3)
+    band = np.clip(band, 0, 1)[..., None]
+    dark, mid, light = np.array([150, 112, 40.]), np.array([227, 192, 98.]), np.array([252, 238, 180.])
+    col = np.where(band < 0.5, dark + (mid - dark) * (band / 0.5), mid + (light - mid) * ((band - 0.5) / 0.5))
+    rng = np.random.default_rng(seed)
+    streak = rng.normal(0, 1, (h, 1)) * 6
+    col = col + streak[..., None] * 0.6 + rng.normal(0, 3, col.shape)
+    return Image.fromarray(np.clip(col, 0, 255).astype("uint8"), "RGB").convert("RGBA")
 
 
-def frame(d):
-    col = C["olive"][:3] + (190,)
-    for inset, wdt in ((26, 1.6), (36, 1.0)):
-        d.rectangle([inset * S, inset * S, (W - inset) * S, (H - inset) * S], outline=col, width=int(wdt * S))
-    i = 36
-    for (x, y, sx, sy) in ((i, i, 1, 1), (W - i, i, -1, 1), (i, H - i, 1, -1), (W - i, H - i, -1, -1)):
-        fan_corner(d, x, y, sx, sy, col)
+FOIL = None
 
 
-# ---------------------------------------------------------------- type helpers
-def tracked(d, xy, text, font, fill, track):
+def foil_onto(img, mask, bloom=0.55, blur=7):
+    """Composite gold foil through an L mask, with a soft bloom underneath."""
+    global FOIL
+    if FOIL is None:
+        FOIL = foil_texture()
+    if bloom:
+        glow = Image.new("RGBA", img.size, C["antique"][:3] + (0,))
+        glow.putalpha(mask.filter(ImageFilter.GaussianBlur(blur * S)).point(lambda a: int(a * bloom)))
+        img.alpha_composite(glow)
+    f = FOIL.copy()
+    f.putalpha(mask)
+    img.alpha_composite(f)
+
+
+# ---------------------------------------------------------------- ornaments
+def rosette(mask, cx, cy, R, amp, k, n=16, inten=26):
+    d = ImageDraw.Draw(mask)
+    for j in range(n):
+        ph = j * math.tau / n / k
+        pts = []
+        for i in range(721):
+            a = i * math.tau / 720
+            r = R + amp * math.sin(k * a + ph * k)
+            pts.append(((cx + r * math.cos(a)) * S, (cy + r * math.sin(a)) * S))
+        d.line(pts, fill=inten, width=S)
+
+
+def sparkle(mask, x, y, r, inten=255):
+    d = ImageDraw.Draw(mask)
+    pts = []
+    for k in range(8):
+        rr = r if k % 2 == 0 else r * 0.16
+        a = math.radians(k * 45 - 90)
+        pts.append(((x + rr * math.cos(a)) * S, (y + rr * math.sin(a)) * S))
+    d.polygon(pts, fill=inten)
+
+
+def dust(layer, seed):
+    rng = np.random.default_rng(seed)
+    d = ImageDraw.Draw(layer)
+    for _ in range(420):
+        x = rng.uniform(40, W - 40)
+        y = rng.uniform(150, H - 60)
+        if rng.random() > 0.25 + 0.75 * (y / H):
+            continue
+        r = rng.choice([0.6, 0.9, 1.2, 1.6, 2.4], p=[0.35, 0.3, 0.2, 0.1, 0.05])
+        a = int(rng.uniform(40, 170))
+        d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=C["champ"][:3] + (a,))
+
+
+def frame(mask):
+    d = ImageDraw.Draw(mask)
+    for inset, wdt, it in ((24, 1.8, 210), (34, 1.0, 150)):
+        d.rectangle([inset * S, inset * S, (W - inset) * S, (H - inset) * S], outline=it, width=int(wdt * S))
+    for (x, y, sx, sy) in ((34, 34, 1, 1), (W - 34, 34, -1, 1), (34, H - 34, 1, -1), (W - 34, H - 34, -1, -1)):
+        r = 52
+        for k in range(7):
+            a = math.radians(6 + k * 13)
+            d.line([(x * S, y * S), ((x + sx * r * math.cos(a)) * S, (y + sy * r * math.sin(a)) * S)], fill=190, width=int(1.1 * S))
+        start = {(1, 1): 0, (-1, 1): 90, (-1, -1): 180, (1, -1): 270}[(sx, sy)]
+        for rr in (r, r - 12):
+            d.arc([(x - rr) * S, (y - rr) * S, (x + rr) * S, (y + rr) * S], start, start + 90, fill=200, width=int(1.3 * S))
+        for i, off in enumerate((64, 74, 84)):
+            ln = 10 + i * 8
+            d.line([((x + sx * off) * S, y * S), ((x + sx * off) * S, (y + sy * ln) * S)], fill=180, width=int(1.1 * S))
+            d.line([(x * S, (y + sy * off) * S), ((x + sx * ln) * S, (y + sy * off) * S)], fill=180, width=int(1.1 * S))
+    for (x, y) in ((W / 2, 24), (W / 2, H - 24), (24, H / 2), (W - 24, H / 2)):
+        r = 7
+        d.polygon([(x * S, (y - r) * S), ((x + r) * S, y * S), (x * S, (y + r) * S), ((x - r) * S, y * S)], fill=230)
+
+
+# ---------------------------------------------------------------- type
+def tracked(d, xy, text, font, fill, track, anchor_center=False):
     x, y = xy
+    if anchor_center:
+        x -= tracked_len(d, text, font, track) / 2
     for ch in text:
         d.text((x, y), ch, font=font, fill=fill)
         x += d.textlength(ch, font=font) + track * S
@@ -128,7 +189,6 @@ def tracked_len(d, text, font, track):
 
 
 def tokens(text):
-    """*x* = gold italic, _x_ = emerald; punctuation glued to its word."""
     out = []
     for m in re.finditer(r"\*([^*]+)\*|_([^_]+)_|([^*_]+)", text):
         style = "gold" if m.group(1) else "mint" if m.group(2) else "plain"
@@ -138,11 +198,6 @@ def tokens(text):
             else:
                 out.append((w, style))
     return out
-
-
-def headline_fonts(size):
-    return {"plain": F("Fraunces-Bold.ttf", size), "mint": F("Fraunces-Bold.ttf", size),
-            "gold": F("Fraunces-BoldItalic.ttf", size)}
 
 
 def wrap(d, toks, fonts, maxw):
@@ -171,366 +226,571 @@ def wrap_plain(d, text, font, maxw):
     return lines + ([cur] if cur else [])
 
 
-# ---------------------------------------------------------------- motifs (engraved gold line art)
+# ---------------------------------------------------------------- motif pen
 class Pen:
-    def __init__(self, d, cx, cy):
-        self.d, self.cx, self.cy = d, cx, cy
-        self.line_c = C["champ"][:3] + (235,)
-        self.soft = C["olive"][:3] + (150,)
-        self.fill = C["antique"]
+    """Gold goes to the foil mask ("gold" strong, "soft"/"faint" engraving);
+    RGBA tuples go to the colour layer. k scales the whole motif."""
+
+    def __init__(self, foil, col, cx, cy, k=1.0):
+        self.f, self.c = ImageDraw.Draw(foil), ImageDraw.Draw(col)
+        self.cx, self.cy, self.k = cx, cy, k
 
     def p(self, x, y):
-        return ((self.cx + x) * S, (self.cy + y) * S)
+        return ((self.cx + x * self.k) * S, (self.cy + y * self.k) * S)
+
+    def _w(self, w):
+        return max(1, int(w * S * max(self.k, 0.75)))
+
+    def _tgt(self, col):
+        if col in (None, "gold"):
+            return self.f, 255
+        if col == "soft":
+            return self.f, 100
+        if col == "faint":
+            return self.f, 48
+        if col == C["night"]:  # dark detail on gold: cut out of the foil
+            return self.f, 0
+        return self.c, col
 
     def line(self, pts, w=2.2, col=None):
-        self.d.line([self.p(*q) for q in pts], fill=col or self.line_c, width=max(1, int(w * S)), joint="curve")
+        d, c = self._tgt(col)
+        d.line([self.p(*q) for q in pts], fill=c, width=self._w(w), joint="curve")
 
     def rect(self, x0, y0, x1, y1, w=2.2, col=None, fill=None, r=0):
         a, b = self.p(x0, y0), self.p(x1, y1)
-        if r:
-            self.d.rounded_rectangle([a, b], radius=r * S, outline=col or self.line_c, width=int(w * S), fill=fill)
-        else:
-            self.d.rectangle([a, b], outline=col or self.line_c, width=int(w * S), fill=fill)
+        if fill is not None:
+            d, c = self._tgt(fill)
+            if r:
+                d.rounded_rectangle([a, b], radius=r * S * self.k, fill=c)
+            else:
+                d.rectangle([a, b], fill=c)
+        if w:
+            d, c = self._tgt(col)
+            if r:
+                d.rounded_rectangle([a, b], radius=r * S * self.k, outline=c, width=self._w(w))
+            else:
+                d.rectangle([a, b], outline=c, width=self._w(w))
+
+    def panel(self, x0, y0, x1, y1, alpha=215):
+        self.rect(x0, y0, x1, y1, 0, fill=C["sapphire"][:3] + (alpha,))
 
     def circle(self, x, y, r, w=2.2, col=None, fill=None):
-        self.d.ellipse([self.p(x - r, y - r), self.p(x + r, y + r)], outline=col or self.line_c, width=int(w * S), fill=fill)
+        box = [self.p(x - r, y - r), self.p(x + r, y + r)]
+        if fill is not None:
+            d, c = self._tgt(fill)
+            d.ellipse(box, fill=c)
+        if w:
+            d, c = self._tgt(col)
+            d.ellipse(box, outline=c, width=self._w(w))
+
+    def ellipse(self, x0, y0, x1, y1, w=2.2, col=None, fill=None):
+        box = [self.p(x0, y0), self.p(x1, y1)]
+        if fill is not None:
+            d, c = self._tgt(fill)
+            d.ellipse(box, fill=c)
+        if w:
+            d, c = self._tgt(col)
+            d.ellipse(box, outline=c, width=self._w(w))
 
     def arc(self, x, y, r, a0, a1, w=2.2, col=None):
-        self.d.arc([self.p(x - r, y - r), self.p(x + r, y + r)], a0, a1, fill=col or self.line_c, width=int(w * S))
+        d, c = self._tgt(col)
+        d.arc([self.p(x - r, y - r), self.p(x + r, y + r)], a0, a1, fill=c, width=self._w(w))
 
-    def poly(self, pts, fill=None, col=None, w=2.2):
-        self.d.polygon([self.p(*q) for q in pts], fill=fill, outline=col or self.line_c, width=int(w * S))
+    def poly(self, pts, fill="gold"):
+        d, c = self._tgt(fill)
+        d.polygon([self.p(*q) for q in pts], fill=c)
 
-    def text(self, x, y, s, size, col=None, font="Fraunces-Regular.ttf", anchor="mm"):
-        self.d.text(self.p(x, y), s, font=F(font, size), fill=col or self.line_c, anchor=anchor)
+    def outline(self, pts, w=2.2, col=None):
+        self.line(list(pts) + [pts[0]], w, col)
 
-    def star(self, x, y, r, fill=None):
+    def text(self, x, y, s, size, col=None, font="Arimo-SemiBold.ttf"):
+        d, c = self._tgt(col)
+        d.text(self.p(x, y), s, font=F(font, size * self.k), fill=c, anchor="mm")
+
+    def star(self, x, y, r, col=None, thin=0.3):
         pts = []
         for k in range(8):
-            rr = r if k % 2 == 0 else r * 0.32
+            rr = r if k % 2 == 0 else r * thin
             a = math.radians(k * 45 - 90)
             pts.append((x + rr * math.cos(a), y + rr * math.sin(a)))
-        self.poly(pts, fill=fill or self.fill, col=fill or self.fill, w=1)
+        self.poly(pts, fill=col or "gold")
+
+    def hatch(self, x0, y0, x1, y1, step=9, col="faint", ang=45):
+        t = math.tan(math.radians(ang))
+        hgt = y1 - y0
+        x = x0 - hgt / t
+        while x < x1:
+            ax = max(x, x0)
+            bx = min(x + hgt / t, x1)
+            self.line([(ax, y0 + (ax - x) * t), (bx, y0 + (bx - x) * t)], 0.8, col)
+            x += step
 
 
-def bezier(p0, p1, p2, p3, n=60):
-    out = []
-    for i in range(n + 1):
-        t = i / n
-        a = (1 - t) ** 3
-        b = 3 * (1 - t) ** 2 * t
-        c = 3 * (1 - t) * t ** 2
-        e = t ** 3
-        out.append((a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]))
-    return out
+def bez(p0, p1, p2, p3, n=60):
+    return [((1 - t) ** 3 * p0[0] + 3 * (1 - t) ** 2 * t * p1[0] + 3 * (1 - t) * t ** 2 * p2[0] + t ** 3 * p3[0],
+             (1 - t) ** 3 * p0[1] + 3 * (1 - t) ** 2 * t * p1[1] + 3 * (1 - t) * t ** 2 * p2[1] + t ** 3 * p3[1])
+            for t in (i / n for i in range(n + 1))]
 
 
-def m_receipt(p):  # Loop Q1: the prediction, filed with a certainty dial
-    w, h = 150, 205
-    zig = [(-w + i * 25, h + (12 if i % 2 else 0)) for i in range(13)]
-    p.line([(-w, h), (-w, -h + 40), (w, -h + 40), (w, h)])
-    p.line(zig)
-    p.text(0, -h + 78, "LOOP  RECEIPT", 17, font="Arimo-SemiBold.ttf")
-    p.line([(-w + 30, -h + 104), (w - 30, -h + 104)], 1.2, p.soft)
-    # certainty dial
-    p.arc(0, -10, 80, 180, 360, 2.4)
-    for k in range(11):
-        a = math.radians(180 + k * 18)
-        p.line([(72 * math.cos(a), -10 + 72 * math.sin(a)), (82 * math.cos(a), -10 + 82 * math.sin(a))], 1.4)
-    pts = [(0, -10)] + [(80 * math.cos(math.radians(a)), -10 + 80 * math.sin(math.radians(a))) for a in range(180, 307, 3)]
-    p.poly(pts, fill=p.fill, col=p.fill, w=1)
+def diamond(p, x, y, r, col="gold"):
+    p.poly([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=col)
+
+
+# ---------------------------------------------------------------- motifs (all numeral-free)
+def m_receipt(p):
+    w, top, bot = 140, -205, 200
+    p.rect(-w + 10, top + 12, w + 10, bot + 8, 0, fill=(0, 0, 0, 80))
+    p.panel(-w, top, w, bot, 240)
+    p.line([(-w, bot), (-w, top), (w, top), (w, bot)], 2.6)
+    p.line([(-w + i * (2 * w / 12), bot + (14 if i % 2 else 0)) for i in range(13)], 2.6)
+    p.text(0, top + 32, "L O O P   R E C E I P T", 15)
+    p.line([(-w + 24, top + 56), (w - 24, top + 56)], 1.2, "soft")
+    p.line([(-w + 24, top + 62), (w - 24, top + 62)], 0.8, "faint")
+    cy = -40
+    p.arc(0, cy, 92, 180, 360, 2.6)
+    p.arc(0, cy, 80, 180, 360, 1, "soft")
+    for i in range(21):
+        a = math.radians(180 + i * 9)
+        ln = 12 if i % 5 == 0 else 6
+        p.line([((80 - ln) * math.cos(a), cy + (80 - ln) * math.sin(a)), (80 * math.cos(a), cy + 80 * math.sin(a))], 1.4 if i % 5 == 0 else 0.9)
+    p.poly([(0, cy)] + [(66 * math.cos(math.radians(a)), cy + 66 * math.sin(math.radians(a))) for a in range(180, 307, 3)])
     a = math.radians(306)
-    p.line([(0, -10), (88 * math.cos(a), -10 + 88 * math.sin(a))], 2.6, C["ivory"])
-    p.circle(0, -10, 6, fill=p.fill, col=p.fill)
-    p.text(-80, 16, "0", 18)
-    p.text(80, 16, "100%", 18)
-    for i, yy in enumerate((70, 108, 146)):
-        p.line([(-w + 30, yy), (w - 30 - (60 if i == 2 else 0), yy)], 1.3, p.soft)
-    p.line([(-w + 30, 182), (-w + 120, 182)], 2.2)
+    p.line([(0, cy), (96 * math.cos(a), cy + 96 * math.sin(a))], 3, C["ivory"])
+    p.circle(0, cy, 8, 0, fill="gold")
+    p.circle(0, cy, 3, 0, fill=C["night"])
+    for i, yy in enumerate((30, 62, 94, 126)):
+        p.line([(-w + 30, yy), (w - 26 - (70 if i == 3 else 0), yy)], 1.1, "soft")
+        diamond(p, -w + 18, yy, 3, "soft")
+    p.circle(78, 162, 30, 2.2)
+    p.circle(78, 162, 24, 0.9, "soft")
+    p.star(78, 162, 14)
 
 
-def m_hourglass(p):  # Loop Q2: the delay pays out
-    t, b, wd = -190, 190, 120
-    p.line([(-wd - 20, t), (wd + 20, t)], 3)
-    p.line([(-wd - 20, b), (wd + 20, b)], 3)
+def m_hourglass(p):
+    t, b, wd = -200, 200, 118
+    p.rect(-wd - 32, t - 12, wd + 32, t + 2, 2.4)
+    p.rect(-wd - 32, b - 2, wd + 32, b + 12, 2.4)
+    for x in (-wd - 22, wd + 22):
+        p.circle(x, t - 26, 9, 2)
+        p.circle(x, b + 26, 9, 2)
     for sx in (-1, 1):
-        p.line([(sx * (wd + 8), t), (sx * (wd + 8), b)], 1.6, p.soft)
-    left = bezier((-wd, t + 10), (-wd, -40), (-10, -30), (-10, 0))
-    right = [(-x, y) for x, y in left]
-    p.line(left, 2.4)
-    p.line(right, 2.4)
-    p.line([(x, -y) for x, y in left], 2.4)
-    p.line([(x, -y) for x, y in right], 2.4)
-    # little sand left above, gold pile below (the payoff accumulating)
-    p.poly([(-28, -52), (28, -52), (0, -12)], fill=p.fill, col=p.fill, w=1)
-    p.line([(0, -10), (0, 118)], 1.4, p.fill)
-    pile = [(-102, b - 12)] + bezier((-102, b - 12), (-60, 120), (60, 120), (102, b - 12)) + [(102, b - 12)]
-    p.poly(pile, fill=p.fill, col=p.fill, w=1)
-    # coin dropping out to the side
-    p.circle(178, 40, 28, 2.4)
-    p.star(178, 40, 15)
-    p.line([(178, -40), (178, 4)], 1, p.soft)
+        p.line([(sx * (wd + 22), t + 2), (sx * (wd + 22), b - 2)], 3)
+        for yy in range(t + 30, b - 10, 46):
+            p.circle(sx * (wd + 22), yy, 5, 1.6)
+    left = bez((-wd, t + 14), (-wd, -60), (-12, -36), (-10, 0))
+    glass = left + [(x, -y) for x, y in reversed(left)]
+    p.line(glass, 2.6)
+    p.line([(-x, y) for x, y in glass], 2.6)
+    p.line(bez((-wd + 22, t + 40), (-wd + 20, -90), (-40, -60), (-30, -30), 30), 1.2, C["ivory"][:3] + (120,))
+    p.poly([(-34, -64), (34, -64), (0, -14)])
+    p.line([(0, -12), (0, 120)], 1.6)
+    for yy in (40, 72, 100):
+        p.circle(0, yy, 1.8, 0, fill="gold")
+    p.poly([(-104, b - 14)] + bez((-104, b - 14), (-60, 112), (60, 112), (104, b - 14)) + [(104, b - 14)])
+    p.circle(196, 30, 34, 2.6)
+    p.circle(196, 30, 27, 1, "soft")
+    p.star(196, 30, 17)
+    p.line([(196, -70), (196, -8)], 1, "soft")
 
 
-def m_steps(p):  # Loop Q3: one step small enough to test
-    sw, sh = 78, 62
-    x0, y0 = -195, 190
-    pts = [(x0, y0)]
-    for k in range(5):
-        pts += [(x0 + k * sw, y0 - (k + 1) * sh), (x0 + (k + 1) * sw, y0 - (k + 1) * sh)]
-    pts += [(x0 + 5 * sw, y0)]
-    p.line(pts + [(x0, y0)], 2.4)
-    p.poly([(x0, y0), (x0, y0 - sh), (x0 + sw, y0 - sh), (x0 + sw, y0)], fill=p.fill, col=p.fill)
+def m_steps(p):
+    sw, sh = 84, 66
+    x0, y0 = -210, 200
+    p.poly([(x0, y0), (x0, y0 - sh), (x0 + sw, y0 - sh), (x0 + sw, y0)])
+    p.hatch(x0, y0 - sh, x0 + sw, y0, 10, C["night"][:3] + (90,), 60)
     for k in range(1, 5):
-        p.line([(x0 + k * sw, y0 - k * sh), (x0 + k * sw, y0)], 1.2, p.soft)
-    p.circle(x0 + sw / 2, y0 - sh - 34, 14, 2.4)
-    p.line([(x0 + sw / 2, y0 - sh - 20), (x0 + sw / 2, y0 - sh)], 2.4)
-    for k in range(1, 5):
-        p.text(x0 + k * sw + sw / 2, y0 - (k + 1) * sh - 22, "?", 26, p.soft)
-
-
-def m_thread(p):  # 01 attention returns
-    pts = bezier((-260, 40), (-120, -150), (60, 120), (0, 0)) + bezier((0, 0), (-70, -90), (220, -170), (150, 40)) \
-        + bezier((150, 40), (90, 190), (-80, 120), (0, 0)) + bezier((0, 0), (120, 60), (180, 160), (270, 120))
-    p.line(pts, 2.4)
-    for r in (40, 80, 120, 160):
-        p.circle(0, 0, r, 1, p.soft[:3] + (60,))
-    p.circle(0, 0, 13, fill=p.fill, col=p.fill)
-    p.star(0, 0, 8, fill=C["ivory"])
-
-
-def m_tally(p):  # 02 keep the record
+        xa, ya = x0 + k * sw, y0 - (k + 1) * sh
+        for (a, b) in (((xa, y0 - k * sh), (xa, ya)), ((xa, ya), (xa + sw, ya)), ((xa + sw, ya), (xa + sw, y0))):
+            n = 7
+            for i in range(0, n, 2):
+                q0 = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+                q1 = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
+                p.line([q0, q1], 1.8, C["champ"][:3] + (150,))
+    p.line([(x0 - 20, y0), (x0 + 5 * sw + 20, y0)], 2.6)
+    dx, dy = x0 + 4 * sw + 10, y0 - 5 * sh
     for k in range(7):
-        x = -186 + k * 62
-        p.circle(x, -170, 6, fill=p.fill, col=p.fill)
-        p.rect(x - 7, -140, x + 7, 170, 2, r=7)
-        p.line([(x, -130), (x, 160)], 4, p.fill if k == 6 else p.soft)
+        a = math.radians(196 + k * 25)
+        p.line([(dx + 32, dy - 60), (dx + 32 + 96 * math.cos(a), dy - 60 + 96 * math.sin(a))], 0.9, "faint")
+    p.rect(dx + 2, dy - 110, dx + 62, dy, 0, fill=C["mint"][:3] + (70,))
+    p.circle(dx + 32, dy - 110, 30, 0, fill=C["mint"][:3] + (70,))
+    p.line([(dx, dy), (dx, dy - 110)], 2)
+    p.arc(dx + 32, dy - 110, 32, 180, 360, 2)
+    p.line([(dx + 64, dy - 110), (dx + 64, dy)], 2)
+    fx = x0 + sw / 2
+    p.circle(fx, y0 - sh - 60, 12, 2.4)
+    p.line([(fx, y0 - sh - 46), (fx, y0 - sh - 14)], 2.6)
+    p.line([(fx - 14, y0 - sh), (fx, y0 - sh - 14), (fx + 14, y0 - sh)], 2.4)
+    p.line([(fx - 16, y0 - sh - 36), (fx + 18, y0 - sh - 30)], 2.4)
+    p.star(fx + 44, y0 - sh - 76, 13)
 
 
-def m_nib(p):  # 03 one line a day
-    for y in range(-60, 200, 34):
-        p.line([(-260, y), (260, y)], 1, p.soft[:3] + (70,))
-    body = [(-48, -190), (48, -190), (58, -40), (0, 120), (-58, -40)]
-    p.poly(body, col=p.line_c, w=2.6)
-    p.rect(-52, -230, 52, -190, 2.4, r=6)
-    for k in range(5):
-        p.line([(-44 + k * 22, -226), (-44 + k * 22, -194)], 1, p.soft)
-    p.line([(0, -60), (0, 118)], 2)
-    p.circle(0, -70, 11, 2.2)
-    p.line([(-36, -150), (-20, -60)], 1.2, p.soft)
-    p.line([(36, -150), (20, -60)], 1.2, p.soft)
-    p.line([(0, 122), (-40, 150), (-260, 152)], 2.6, p.fill)
-    p.line([(0, 122), (260, 124)], 1.4, p.soft)
+def m_thread(p):
+    for r in (50, 95, 140, 185):
+        p.circle(0, 0, r, 0.9, "faint")
+    for k in range(24):
+        a = math.radians(k * 15)
+        p.line([(60 * math.cos(a), 60 * math.sin(a)), (70 * math.cos(a), 70 * math.sin(a))], 0.9, "soft")
+    pts = bez((-250, 70), (-150, -170), (60, 140), (0, 0)) + bez((0, 0), (-80, -110), (230, -190), (160, 30)) \
+        + bez((160, 30), (100, 200), (-90, 130), (0, 0)) + bez((0, 0), (130, 70), (190, 170), (250, 110))
+    p.line([(x + 4, y + 5) for x, y in pts], 0.9, "faint")
+    p.line(pts, 2.8)
+    p.circle(0, 0, 18, 0, fill="gold")
+    p.circle(0, 0, 26, 1.2, "soft")
+    p.star(0, 0, 10, C["night"])
+    p.circle(-250, 70, 5, 0, fill="gold")
+    p.circle(250, 110, 5, 0, fill="gold")
 
 
-def m_watch(p):  # 04 ten minutes
-    r = 165
-    p.circle(0, 20, r + 14, 2.4)
-    p.circle(0, 20, r, 1.6)
-    p.rect(-18, -r - 52, 18, -r - 6, 2.4, r=4)
-    p.circle(0, -r - 72, 20, 2.4)
-    pts = [(0, 20)] + [(r * 0.92 * math.cos(math.radians(a)), 20 + r * 0.92 * math.sin(math.radians(a))) for a in range(-90, -29, 2)]
-    p.poly(pts, fill=p.fill, col=p.fill, w=1)
+def m_tally(p):
+    p.panel(-232, -190, 232, 190)
+    p.rect(-232, -190, 232, 190, 2.4, r=6)
+    p.rect(-220, -178, 220, 178, 0.9, "soft", r=4)
+    for yy in range(-130, 170, 40):
+        p.line([(-200, yy), (200, yy)], 0.7, "faint")
+    for i in range(4):
+        x = -170 + i * 36
+        p.line([(x, -110), (x + 4, 110)], 4)
+    p.line([(-192, 80), (-40, -80)], 4)
+    for i in range(3):
+        x = 40 + i * 36
+        p.line([(x, -110), (x + 4, 110)], 3, "soft")
+    p.star(170, -120, 16)
+    p.circle(170, -120, 26, 1, "soft")
+
+
+def m_nib(p):
+    p.rect(-250, -40, 250, 200, 0, fill=(250, 248, 242, 22))
+    for y in range(-10, 200, 30):
+        p.line([(-240, y), (240, y)], 0.9, "faint")
+    p.line([(-210, -40), (-210, 200)], 0.9, C["mint"][:3] + (90,))
+    body = [(-52, -200), (52, -200), (64, -50), (0, 128), (-64, -50)]
+    p.poly(body, fill=C["sapphire"])
+    p.outline(body, 2.8)
+    p.hatch(-40, -195, 0, -60, 8, "faint", 70)
+    p.rect(-58, -246, 58, -200, 2.4, r=6)
+    for k in range(7):
+        p.line([(-48 + k * 16, -242), (-48 + k * 16, -204)], 1, "soft")
+    p.line([(0, -70), (0, 126)], 2.2)
+    p.circle(0, -82, 12, 2.4)
+    p.line([(-40, -170), (-22, -66)], 1.1, "soft")
+    p.line([(40, -170), (22, -66)], 1.1, "soft")
+    p.line(bez((0, 130), (-60, 170), (-140, 120), (-240, 150), 40), 3)
+    p.line(bez((0, 130), (60, 150), (140, 140), (240, 132), 40), 1.2, "soft")
+    p.star(-240, 150, 9)
+
+
+def m_watch(p):
+    r = 150
+    cy = 40
+    p.circle(0, cy, r + 26, 3)
+    p.circle(0, cy, r + 16, 1, "soft")
+    p.circle(0, cy, r, 1.6)
+    p.rect(-20, cy - r - 44, 20, cy - r - 6, 2.4, r=4)
+    p.circle(0, cy - r - 66, 22, 2.6)
+    p.circle(0, cy - r - 66, 12, 1, "soft")
+    for i in range(5):
+        p.ellipse(-56 - i * 30, cy - r - 96 - i * 6, -30 - i * 30, cy - r - 80 - i * 6, 1.6, "soft")
+    p.poly([(0, cy)] + [(r * 0.9 * math.cos(math.radians(a)), cy + r * 0.9 * math.sin(math.radians(a))) for a in range(-90, -29, 2)])
     for k in range(60):
         a = math.radians(k * 6 - 90)
-        ln = 18 if k % 5 == 0 else 8
-        p.line([((r - ln) * math.cos(a), 20 + (r - ln) * math.sin(a)), (r * math.cos(a), 20 + r * math.sin(a))], 2 if k % 5 == 0 else 1)
-    for k, s in enumerate(("XII", "III", "VI", "IX")):
-        a = math.radians(k * 90 - 90)
-        p.text((r - 42) * math.cos(a), 20 + (r - 42) * math.sin(a), s, 24)
-    p.line([(0, 20), (0, 20 - r * 0.7)], 3, C["ivory"])
-    p.line([(0, 20), (r * 0.45 * math.cos(math.radians(-30)), 20 + r * 0.45 * math.sin(math.radians(-30)))], 3, C["ivory"])
-    p.circle(0, 20, 7, fill=p.fill, col=p.fill)
+        major = k % 5 == 0
+        ln = 20 if major else 8
+        p.line([((r - ln) * math.cos(a), cy + (r - ln) * math.sin(a)), (r * math.cos(a), cy + r * math.sin(a))], 2.2 if major else 1)
+        if major:
+            diamond(p, (r - 34) * math.cos(a), cy + (r - 34) * math.sin(a), 5, "soft")
+    p.circle(0, cy, 52, 0.9, "faint")
+    p.line([(0, cy), (0, cy - r * 0.72)], 3.4, C["ivory"])
+    p.line([(0, cy), (r * 0.5 * math.cos(math.radians(-30)), cy + r * 0.5 * math.sin(math.radians(-30)))], 3.4, C["ivory"])
+    p.circle(0, cy, 9, 0, fill="gold")
 
 
-def m_fields(p):  # 05 four fields
+def m_fields(p):
     for k in range(4):
         y = -200 + k * 104
-        p.rect(-230, y, 230, y + 76, 2.2, r=10)
-        p.rect(-222, y + 8, 222, y + 68, 1, p.soft, r=6)
-        p.text(-190, y + 38, f"0{k + 1}", 34, p.fill)
-        p.line([(-140, y + 52), (60 if k != 3 else -20, y + 52)], 1.2, p.soft)
+        p.panel(-236, y, 236, y + 78, 200)
+        p.rect(-236, y, 236, y + 78, 2.4, r=10)
+        p.rect(-228, y + 8, 228, y + 70, 0.9, "soft", r=7)
+        diamond(p, -196, y + 39, 10, None if k == 0 else "soft")
+        p.line([(-160, y + 52), (60 if k % 2 == 0 else 120, y + 52)], 1.1, "soft")
+        p.line([(-160, y + 30), (-60, y + 30)], 1.1, "faint")
+    p.line([(150, -164), (170, -144), (210, -186)], 4)
 
 
-def m_page(p):  # 06 read the whole page
-    p.rect(-170, -210, 130, 200, 2.4)
-    p.rect(-160, -200, 120, 190, 1, p.soft)
-    p.text(-20, -160, "$25,347.18", 34, p.line_c, "Fraunces-SemiBold.ttf")
-    p.line([(-120, -150), (85, -172)], 3, C["ivory"])
-    for k in range(9):
-        y = -110 + k * 30
-        p.line([(-140, y), (100 - (k % 3) * 40, y)], 1.3, p.soft)
-    p.circle(80, 60, 78, 4)
-    p.circle(80, 60, 66, 1.2, p.soft)
-    p.line([(136, 116), (226, 206)], 14, p.fill)
-    p.line([(136, 116), (226, 206)], 2, C["night"])
-
-
-def m_ledger(p):  # 07 four numbers per debt
+def m_page(p):
+    p.panel(-170, -214, 140, 206, 240)
+    p.rect(-170, -214, 140, 206, 2.4)
+    p.rect(-160, -204, 130, 196, 0.9, "soft")
+    p.rect(-120, -182, 90, -150, 0, fill="soft")
+    p.line([(-136, -150), (106, -184)], 3.2, C["ivory"])
+    for k in range(11):
+        y = -118 + k * 26
+        p.line([(-140, y), (110 - (k % 3) * 46, y)], 1.1, "soft")
+    p.circle(70, 70, 70, 0, fill=(255, 255, 255, 18))
+    p.circle(70, 70, 82, 4.4)
+    p.circle(70, 70, 70, 1.2, "soft")
     for k in range(4):
-        x = -216 + k * 112
-        p.text(x + 46, -205, f"0{k + 1}", 32, p.fill)
-        p.line([(x, 190), (x, -120)], 2.2)
-        p.line([(x + 92, 190), (x + 92, -120)], 2.2)
-        p.arc(x + 46, -120, 46, 180, 360, 2.2)
-        for j in range(5):
-            a = math.radians(200 + j * 35)
-            p.line([(x + 46, -122), (x + 46 + 32 * math.cos(a), -122 + 32 * math.sin(a))], 1, p.soft)
-        p.line([(x, 190), (x + 92, 190)], 2.2)
-        for j in range(8):
-            p.line([(x + 10, -80 + j * 32), (x + 82, -80 + j * 32)], 1, p.soft)
+        p.line([(20, 40 + k * 22), (120 - k * 12, 40 + k * 22)], 2.2)
+    p.line(bez((30, 18), (40, 8), (60, 4), (80, 8), 12), 1.4, C["ivory"][:3] + (150,))
+    p.line([(130, 130), (232, 232)], 16)
+    p.line([(130, 130), (232, 232)], 2, C["night"])
 
 
-def m_months(p):  # 08 price it yearly
+def m_ledger(p):
+    for k in range(4):
+        x = -224 + k * 116
+        p.panel(x, -120, x + 96, 200, 190)
+        p.line([(x, 200), (x, -120)], 2.4)
+        p.line([(x + 96, 200), (x + 96, -120)], 2.4)
+        p.arc(x + 48, -120, 48, 180, 360, 2.4)
+        p.arc(x + 48, -120, 38, 180, 360, 0.9, "soft")
+        for j in range(7):
+            a = math.radians(196 + j * 25)
+            p.line([(x + 48, -120), (x + 48 + 34 * math.cos(a), -120 + 34 * math.sin(a))], 0.9, "soft")
+        diamond(p, x + 48, -186, 7, None if k == 3 else "soft")
+        p.line([(x, 200), (x + 96, 200)], 2.4)
+        for j in range(9):
+            p.line([(x + 12, -92 + j * 30), (x + 84 - (j % 2) * 20, -92 + j * 30)], 0.9, "soft")
+
+
+def m_months(p):
+    p.rect(-250, -230, 250, 120, 0, fill=(0, 0, 0, 70))
+    p.panel(-244, -236, 244, 112, 225)
+    p.rect(-244, -236, 244, 112, 2.6, r=10)
+    for x in (-180, -60, 60, 180):  # binder rings
+        p.circle(x, -236, 9, 2.2)
+        p.line([(x, -252), (x, -226)], 2.6)
+    p.line([(-224, -196), (224, -196)], 1, "soft")
     for k in range(12):
         r, c = divmod(k, 6)
-        x, y = -225 + c * 76, -110 + r * 86
-        p.rect(x, y, x + 58, y + 58, 2.2, fill=p.fill if k == 11 else None)
-        p.text(x + 29, y + 29, "JFMAMJJASOND"[k], 22, C["night"] if k == 11 else p.soft)
-    p.line([(-225, 100), (225, 100)], 1.2, p.soft)
-    p.text(0, 150, "× 12", 46, p.line_c, "Fraunces-SemiBold.ttf")
+        x, y = -222 + c * 76, -176 + r * 132
+        last = k == 11
+        if last:
+            p.rect(x, y, x + 62, y + 108, 0, fill="gold", r=6)
+        else:
+            p.rect(x, y, x + 62, y + 108, 1.8, "soft", r=6)
+            for j in range(3):
+                p.line([(x + 12, y + 70 + j * 12), (x + 50 - j * 10, y + 70 + j * 12)], 0.9, "faint")
+        p.text(x + 31, y + 30, "JFMAMJJASOND"[k], 26, C["night"] if last else None, "Fraunces-SemiBold.ttf")
+    # ribbon banner: the yearly view
+    rib = [(-230, 150), (230, 150), (250, 178), (230, 206), (-230, 206), (-250, 178)]
+    p.poly(rib, fill="gold")
+    p.text(0, 178, "THE  YEARLY  TOTAL", 20, C["night"], "Arimo-SemiBold.ttf")
+    for sx in (-1, 1):
+        p.poly([(sx * 236, 160), (sx * 290, 168), (sx * 272, 196), (sx * 290, 226), (sx * 236, 216)], fill="soft")
+    p.star(0, 246, 12)
+    p.line([(-120, 246), (-30, 246)], 1, "soft")
+    p.line([(30, 246), (120, 246)], 1, "soft")
 
 
-def m_magic(p):  # 09 check by hand
-    nums = [4, 9, 2, 3, 5, 7, 8, 1, 6]
-    s = 110
-    for k, n in enumerate(nums):
-        r, c = divmod(k, 3)
-        x, y = -s * 1.5 + c * s, -s * 1.5 + r * s
-        p.rect(x, y, x + s, y + s, 2)
-        p.text(x + s / 2, y + s / 2, str(n), 54, p.line_c)
-    cx6 = cy6 = s  # centre of the bottom-right cell (the 6)
-    p.d.ellipse([p.p(cx6 - 46, cy6 - 42), p.p(cx6 + 50, cy6 + 46)], outline=p.fill, width=int(3.2 * S))
+def m_abacus(p):  # "A result you can check by hand"
+    p.panel(-230, -180, 230, 170, 200)
+    p.rect(-230, -180, 230, 170, 3, r=10)
+    p.rect(-216, -166, 216, 156, 0.9, "soft", r=6)
+    p.line([(-216, -64), (216, -64)], 2.4)
+    counts = [3, 1, 4, 2, 5]
+    for i, c in enumerate(counts):
+        x = -170 + i * 85
+        p.line([(x, -166), (x, 156)], 1.4, "soft")
+        p.ellipse(x - 28, -126, x + 28, -100, 2.2)
+        for j in range(c):  # counted beads, pushed down
+            y = 134 - j * 30
+            gold = i == 4 and j == 0
+            p.ellipse(x - 28, y - 13, x + 28, y + 13, 0 if gold else 2.2, fill="gold" if gold else None)
+        for j in range(5 - c):  # resting beads, under the beam
+            y = -40 + j * 30
+            p.ellipse(x - 28, y - 13, x + 28, y + 13, 1.2, "soft")
+    p.line([(130, 196), (160, 228), (236, 146)], 4.4)
 
 
-def m_astrolabe(p):  # 10 a lens for the season
-    for r, w in ((190, 2.4), (176, 1), (120, 1.4), (60, 1.2)):
-        p.circle(-20, 0, r, w, p.line_c if w > 1.3 else p.soft)
+def m_astrolabe(p):
+    cx = -20
+    for r, w, c in ((196, 2.8, None), (184, 1, "soft"), (130, 1.6, None), (70, 1.2, "soft")):
+        p.circle(cx, 0, r, w, c)
     for k in range(72):
         a = math.radians(k * 5)
-        p.line([(-20 + 176 * math.cos(a), 176 * math.sin(a)), (-20 + (176 + (10 if k % 6 == 0 else 5)) * math.cos(a), (176 + (10 if k % 6 == 0 else 5)) * math.sin(a))], 1)
-    p.line([(-210, 0), (170, 0)], 1, p.soft)
-    p.line([(-20, -190), (-20, 190)], 1, p.soft)
-    p.star(-20, 0, 34)
-    p.circle(-110, -90, 16, 1.6)  # sun
+        ln = 12 if k % 6 == 0 else 5
+        p.line([(cx + 184 * math.cos(a), 184 * math.sin(a)), (cx + (184 - ln) * math.cos(a), (184 - ln) * math.sin(a))], 1)
     for k in range(8):
         a = math.radians(k * 45)
-        p.line([(-110 + 22 * math.cos(a), -90 + 22 * math.sin(a)), (-110 + 32 * math.cos(a), -90 + 32 * math.sin(a))], 1.4)
-    for k in range(3):  # snowflake
-        a = math.radians(k * 60)
-        p.line([(70 - 24 * math.cos(a), 90 - 24 * math.sin(a)), (70 + 24 * math.cos(a), 90 + 24 * math.sin(a))], 1.6)
-    p.d.ellipse([p.p(-140, 60), p.p(-90, 120)], outline=p.line_c, width=int(1.6 * S))  # leaf
-    p.line([(-140, 120), (-90, 60)], 1.2)
-    p.line([(70, -60), (70, -120)], 1.6)  # sprout
-    p.arc(56, -110, 14, 270, 90, 1.6)
-    p.circle(130, 30, 84, 3, p.fill)
-    p.circle(130, 30, 74, 1, p.fill)
-
-
-def m_lines(p):  # 11 one line each
+        p.line([(cx + 70 * math.cos(a), 70 * math.sin(a)), (cx + 130 * math.cos(a), 130 * math.sin(a))], 0.9, "faint")
+    p.star(cx, 0, 44, thin=0.22)
+    p.circle(cx, 0, 7, 0, fill=C["night"])
+    sx, sy = cx - 92, -92
+    p.circle(sx, sy, 15, 1.8)
+    for k in range(10):
+        a = math.radians(k * 36)
+        p.line([(sx + 21 * math.cos(a), sy + 21 * math.sin(a)), (sx + 31 * math.cos(a), sy + 31 * math.sin(a))], 1.4)
     for k in range(3):
-        y = -110 + k * 110
-        p.text(-200, y, f"0{k + 1}", 46, p.line_c)
-        p.line([(-150, y + 14), (230, y + 14)], 1.6)
-        p.circle(232, y + 14, 4, fill=p.fill, col=p.fill)
-    p.d.ellipse([p.p(-262, 70), p.p(-130, 150)], outline=p.fill, width=int(3 * S))
+        a = math.radians(k * 60)
+        p.line([(cx + 92 - 24 * math.cos(a), 92 - 24 * math.sin(a)), (cx + 92 + 24 * math.cos(a), 92 + 24 * math.sin(a))], 1.8)
+    p.ellipse(cx - 122, 64, cx - 68, 120, 1.8)
+    p.line([(cx - 124, 122), (cx - 66, 62)], 1.2)
+    p.line([(cx + 92, -64), (cx + 92, -124)], 1.8)
+    p.arc(cx + 78, -112, 14, 270, 90, 1.8)
+    p.arc(cx + 106, -100, 14, 90, 270, 1.8)
+    p.circle(140, 40, 78, 0, fill=(255, 255, 255, 16))
+    p.circle(140, 40, 88, 3.4)
+    p.circle(140, 40, 78, 1, "soft")
+    p.line(bez((90, -10), (100, -30), (130, -40), (160, -36), 12), 1.4, C["ivory"][:3] + (140,))
+
+
+def m_lines(p):
+    p.rect(-250, -170, 250, 170, 0, fill=(250, 248, 242, 18))
+    for k in range(3):
+        y = -100 + k * 100
+        diamond(p, -200, y, 12, None if k == 2 else "soft")
+        p.line([(-160, y + 12), (220, y + 12)], 1.8)
+        p.line([(-160, y + 18), (220, y + 18)], 0.8, "faint")
+        p.circle(224, y + 12, 4, 0, fill="gold")
+    p.line(bez((-150, 96), (-80, 70), (40, 104), (150, 86), 30), 2.6)
+    p.ellipse(-248, 66, -152, 134, 3.2)
+    p.star(190, 40, 14)
 
 
 MOTIFS = {k[2:]: v for k, v in globals().items() if k.startswith("m_")}
 
 
 # ---------------------------------------------------------------- compose
-def render(spec, out_dir):
-    img = field()
-    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
+def arch_masks(cx, top, bot, w):
+    r = w / 2
+    inner = blank("L")
+    d = ImageDraw.Draw(inner)
+    d.rectangle([(cx - r) * S, (top + r) * S, (cx + r) * S, bot * S], fill=255)
+    d.ellipse([(cx - r) * S, top * S, (cx + r) * S, (top + 2 * r) * S], fill=255)
+    out = blank("L")
+    o = ImageDraw.Draw(out)
+    for off, wd, it in ((0, 2.4, 230), (10, 1.0, 150), (-12, 0.9, 90)):
+        rr = r + off
+        o.arc([(cx - rr) * S, (top - off) * S, (cx + rr) * S, (top + 2 * r + off) * S], 180, 360, fill=it, width=int(wd * S))
+        for sx in (-1, 1):
+            o.line([((cx + sx * rr) * S, (top + r) * S), ((cx + sx * rr) * S, (bot + max(off, 0)) * S)], fill=it, width=int(wd * S))
+    for i, (ext, hh) in enumerate(((18, 0), (34, 12), (50, 24))):
+        o.line([((cx - r - ext) * S, (bot + 10 + hh) * S), ((cx + r + ext) * S, (bot + 10 + hh) * S)], fill=210 - i * 40, width=int(1.6 * S))
+    k = 12
+    o.polygon([(cx * S, (top - 24) * S), ((cx + k) * S, (top - 12) * S), (cx * S, top * S), ((cx - k) * S, (top - 12) * S)], fill=240)
+    return out, inner
 
-    # ghost numeral (glow method)
-    if spec.get("ghost"):
-        gf = F("Fraunces-Regular.ttf", 640)
-        d.text(((W + 70) * S, 210 * S), spec["ghost"], font=gf, fill=C["ivory"][:3] + (14,), anchor="ra")
 
-    # faint guilloche rings behind the motif (deco method)
-    mcx, mcy = W / 2, 1010
-    for r in range(70, 420, 26):
-        d.ellipse([(mcx - r) * S, (mcy - r) * S, (mcx + r) * S, (mcy + r) * S], outline=C["olive"][:3] + (16,), width=S)
+def render(spec, out_dir, seed=11):
+    img = field(seed)
+    col = blank()
+    foil = blank("L")
+    d = ImageDraw.Draw(col)
+    fd = ImageDraw.Draw(foil)
 
-    frame(d)
+    frame(foil)
 
-    # top row: wordmark (deco) + counter (glow)
-    wf = F("Arimo-SemiBold.ttf", 19)
-    Pen(d, MX + 9, 115).star(0, 0, 10, fill=C["champ"])
-    tracked(d, ((MX + 30) * S, 104 * S), "INTENTIONAL EMPIRE", wf, C["champ"][:3] + (225,), 7.2)
-    if spec.get("counter"):
-        d.text(((W - MX) * S, 92 * S), spec["counter"], font=F("Fraunces-Regular.ttf", 46), fill=C["olive"][:3] + (175,), anchor="ra")
+    # centred wordmark with sparkles and a diamond rule
+    wf = F("Arimo-SemiBold.ttf", 18)
+    wm = "INTENTIONAL EMPIRE"
+    wl = tracked_len(d, wm, wf, 7.5)
+    tracked(fd, ((W * S - wl) / 2, 86 * S), wm, wf, 255, 7.5)
+    sparkle(foil, W / 2 - wl / S / 2 - 22, 97, 9)
+    sparkle(foil, W / 2 + wl / S / 2 + 22, 97, 9)
+    fd.line([((W / 2 - 60) * S, 128 * S), ((W / 2 - 12) * S, 128 * S)], fill=200, width=int(1.2 * S))
+    fd.line([((W / 2 + 12) * S, 128 * S), ((W / 2 + 60) * S, 128 * S)], fill=200, width=int(1.2 * S))
+    fd.polygon([(W / 2 * S, 122 * S), ((W / 2 + 6) * S, 128 * S), (W / 2 * S, 134 * S), ((W / 2 - 6) * S, 128 * S)], fill=255)
 
-    # headline (glow method type, deco gold accents)
+    # centred headline: ivory, gold-foil italic accent, emerald accent
     toks = tokens(spec["headline"])
-    maxw = (W - 2 * MX) * S
-    size = 92
-    while size > 54:
-        fonts = headline_fonts(size)
+    maxw = (W - 2 * MX - 20) * S
+    size = 88
+    while True:
+        fonts = {"plain": F("Fraunces-Bold.ttf", size), "mint": F("Fraunces-Bold.ttf", size),
+                 "gold": F("Fraunces-BoldItalic.ttf", size)}
         lines = wrap(d, toks, fonts, maxw)
-        if len(lines) <= 3:
+        if len(lines) <= 3 or size <= 56:
             break
         size -= 4
-    y = 236 * S
+    y = 170 * S
     sp = d.textlength(" ", font=fonts["plain"])
-    colors = {"plain": C["ivory"], "gold": C["antique"], "mint": C["mint"]}
+    mint_mask = blank("L")
+    md = ImageDraw.Draw(mint_mask)
     for ln in lines:
-        x = MX * S
+        lw = sum(d.textlength(w, font=fonts[s]) for w, s in ln) + sp * (len(ln) - 1)
+        x = (W * S - lw) / 2
         for w, s in ln:
-            d.text((x, y), w, font=fonts[s], fill=colors[s])
+            if s == "gold":
+                fd.text((x, y), w, font=fonts[s], fill=255)
+            elif s == "mint":
+                md.text((x, y), w, font=fonts[s], fill=255)
+            else:
+                d.text((x + 2 * S, y + 3 * S), w, font=fonts[s], fill=(0, 0, 0, 90))
+                d.text((x, y), w, font=fonts[s], fill=C["ivory"])
             x += d.textlength(w, font=fonts[s]) + sp
-        y += int(size * 1.12 * S)
+        y += int(size * 1.1 * S)
 
-    # supporting line
     if spec.get("sub"):
-        y += 26 * S
-        sf = F("Arimo-Regular.ttf", 31)
-        for ln in wrap_plain(d, spec["sub"], sf, (W - 2 * MX - 60) * S):
-            d.text((MX * S, y), ln, font=sf, fill=C["mist"][:3] + (235,))
-            y += int(31 * 1.6 * S)
+        y += 22 * S
+        sf = F("Arimo-Regular.ttf", 29)
+        for ln in wrap_plain(d, spec["sub"], sf, (W - 2 * MX - 90) * S):
+            d.text((W * S / 2, y), ln, font=sf, fill=C["mist"][:3] + (235,), anchor="ma")
+            y += int(29 * 1.55 * S)
 
-    # motif, centred in the remaining space above the foot
-    top = y / S + 40
-    bottom = 1270
-    cy = max(top + 235, (top + bottom) / 2)
-    scale_box = min(1.18, (bottom - top) / 470)
-    mot = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    MOTIFS[spec["motif"]](Pen(ImageDraw.Draw(mot), W / 2, 760))
-    if abs(scale_box - 1.0) > 0.01:
-        mw, mh = mot.size
-        mot = mot.resize((int(mw * scale_box), int(mh * scale_box)), Image.LANCZOS)
-        canvas = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        canvas.alpha_composite(mot, (int((mw - mot.size[0]) / 2), int((cy - 760 * scale_box) * S))) if mot.size[0] <= mw \
-            else canvas.alpha_composite(mot.crop(((mot.size[0] - mw) // 2, int((760 * scale_box - cy) * S),
-                                                  (mot.size[0] + mw) // 2, int((760 * scale_box - cy) * S) + mh)))
-        mot = canvas
-    else:
-        mot = mot.transform(mot.size, Image.AFFINE, (1, 0, 0, 0, 1, -(cy - 760) * S))
-    # soft gold halo for an engraved, metallic feel
-    halo = mot.filter(ImageFilter.GaussianBlur(6 * S))
-    halo.putalpha(halo.getchannel("A").point(lambda a: int(a * 0.35)))
-    lay.alpha_composite(halo)
-    lay.alpha_composite(mot)
+    # arch window
+    top = y / S + 50
+    bot = 1236
+    aw = 650
+    a_out, a_in = arch_masks(W / 2, top, bot, aw)
+    interior = Image.new("RGBA", img.size, C["night"][:3] + (0,))
+    interior.putalpha(a_in.point(lambda a: int(a * 0.55)))
+    img.alpha_composite(interior)
+    mcy = top + (bot - top) / 2 + 26
+    rays = blank("L")
+    rd = ImageDraw.Draw(rays)
+    ox, oy = W / 2, bot + 40
+    for k in range(37):
+        a = math.radians(180 + k * 5)
+        rd.line([(ox * S, oy * S), ((ox + 900 * math.cos(a)) * S, (oy + 900 * math.sin(a)) * S)], fill=34 if k % 2 else 18, width=int(1.2 * S))
+    rosette(rays, W / 2, mcy, 200, 14, 9, inten=30)
+    rosette(rays, W / 2, mcy, 126, 10, 7, n=10, inten=24)
+    foil_onto(img, ImageChops.multiply(rays, a_in), bloom=0)
+    light = blank("L")
+    ImageDraw.Draw(light).ellipse([(W / 2 - 260) * S, (bot - 120) * S, (W / 2 + 260) * S, (bot + 60) * S], fill=90)
+    lg = Image.new("RGBA", img.size, C["mint"][:3] + (0,))
+    lg.putalpha(ImageChops.multiply(light.filter(ImageFilter.GaussianBlur(40 * S)), a_in))
+    img.alpha_composite(lg)
 
-    # foot: fading gold rule, tagline (CTA asset), handle
-    ry = 1322
+    # motif, scaled to the window
+    k = min(1.12, (aw - 70) / 520, (bot - top - 80) / 470)
+    mfoil, mcol = blank("L"), blank()
+    MOTIFS[spec["motif"]](Pen(mfoil, mcol, W / 2, mcy, k))
+    img.alpha_composite(mcol)
+    foil_onto(img, mfoil, bloom=0.5, blur=8)
+    foil = ImageChops.lighter(foil, a_out)
+    fd = ImageDraw.Draw(foil)
+
+    for (sx, sy, sr) in ((W / 2 - aw / 2 - 28, top + 70, 16), (W / 2 + aw / 2 + 30, top + 160, 11),
+                         (W / 2 + aw / 2 - 40, bot - 36, 9), (W / 2 - aw / 2 + 46, bot - 130, 7)):
+        sparkle(foil, sx, sy, sr)
+    dust(col, seed)
+
+    # foot
+    ry = 1310
     for i in range(int((W - 2 * MX) * S)):
         t = i / ((W - 2 * MX) * S)
-        a = int(200 * math.sin(math.pi * t) ** 0.8)
-        lay.putpixel((MX * S + i, ry * S), C["antique"][:3] + (a,))
-        lay.putpixel((MX * S + i, ry * S + 1), C["antique"][:3] + (a,))
-    tf = F("Fraunces-Regular.ttf", 38)
-    tag = spec.get("tagline", "").upper()
-    tracked(d, (MX * S, 1344 * S), tag, tf, C["champ"], 6.5)
-    hf = F("Arimo-Regular.ttf", 19)
-    d.ellipse([MX * S, 1410 * S, (MX + 30) * S, 1440 * S], outline=C["olive"][:3] + (220,), width=int(1.4 * S))
-    Pen(d, MX + 15, 1425).star(0, 0, 9, fill=C["champ"])
-    tracked(d, ((MX + 44) * S, 1415 * S), BRAND["handle"].upper(), hf, C["mist"][:3] + (200,), 5.5)
+        a = int(220 * math.sin(math.pi * t) ** 0.8)
+        fd.point((MX * S + i, ry * S), fill=a)
+        fd.point((MX * S + i, ry * S + 1), fill=a)
+    tf = F("Fraunces-SemiBold.ttf", 36)
+    tracked(fd, (W * S / 2, 1332 * S), spec.get("tagline", "").upper(), tf, 255, 6.5, anchor_center=True)
+    hf = F("Arimo-Regular.ttf", 18)
+    handle = BRAND["handle"].upper()
+    hl = tracked_len(d, handle, hf, 5.5) / S
+    hx = W / 2 - (hl + 40) / 2
+    fd.ellipse([hx * S, 1394 * S, (hx + 28) * S, 1422 * S], outline=230, width=int(1.4 * S))
+    sparkle(foil, hx + 14, 1408, 9)
+    tracked(d, ((hx + 40) * S, 1398 * S), handle, hf, C["mist"][:3] + (210,), 5.5)
 
-    img.alpha_composite(lay)
+    mg = Image.new("RGBA", img.size, C["mint"][:3] + (0,))
+    mg.putalpha(mint_mask.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda a: int(a * 0.45)))
+    img.alpha_composite(mg)
+    mt = Image.new("RGBA", img.size, C["mint"])
+    mt.putalpha(mint_mask)
+    img.alpha_composite(mt)
+    img.alpha_composite(col)
+    foil_onto(img, foil, bloom=0.4, blur=6)
+
     final = img.convert("RGB").resize((W, H), Image.LANCZOS)
     path = os.path.join(out_dir, f"{spec['name']}.png")
     final.save(path, optimize=True)
@@ -546,12 +806,14 @@ def main():
     specs = json.load(open(a.spec, encoding="utf-8"))
     specs = specs if isinstance(specs, list) else [specs]
     os.makedirs(a.out, exist_ok=True)
-    for s in specs:
+    for i, s in enumerate(specs):
         if a.only and s["name"] != a.only:
             continue
         if s.get("motif") not in MOTIFS:
             sys.exit(f"Unknown motif {s.get('motif')!r}; choose from {sorted(MOTIFS)}")
-        print(render(s, a.out))
+        if re.search(r"\d", s.get("headline", "") + s.get("sub", "") + s.get("tagline", "")):
+            print(f"WARNING: '{s['name']}' has numerals in its copy; the house style is numeral-free.", file=sys.stderr)
+        print(render(s, a.out, seed=11 + i))
 
 
 if __name__ == "__main__":
