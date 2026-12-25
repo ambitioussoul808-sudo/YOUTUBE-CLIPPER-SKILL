@@ -22,6 +22,8 @@ Find what's already winning on Pinterest, work out why it works, and rebuild it 
 | `templates/pin-pack.md` | Output format for finished pin concepts |
 | `scripts/score_pins.py` | Ranks observed pins by velocity and outlier score from a CSV |
 | `scripts/render_pin.py` | Renders branded 1000×1500 text-overlay pins from a JSON spec |
+| `scripts/render_deco_pin.py` | **House style.** Renders "Sovereign Deco Glow" pins: the deco launch-plate frame and engraved motif fused with the carousel glow, Fraunces headline, ghost numeral and counter |
+| `assets/fonts/` | Fraunces and Arimo (SIL OFL), used by the deco renderer |
 
 ## Workflow: the 5-Phase Empire Loop
 
@@ -65,7 +67,10 @@ Output with `templates/pin-pack.md`.
 ### Phase 5: Produce
 Pick the best route available:
 - **Canva connector** (if connected): use `mcp__Canva__list-brand-kits` to find the Intentional Empire kit, then `generate-design` / `create-design-from-brand-template` with the pin copy. Size: 1000×1500.
-- **Local render**: write a spec JSON and run
+- **House style (preferred)**: write a spec JSON (see the docstring) and run
+  `python3 .claude/skills/pinterest-viral-empire/scripts/render_deco_pin.py spec.json --out <dir>`
+  Motifs: receipt, hourglass, steps, thread, tally, nib, watch, fields, page, ledger, months, magic, astrolabe, lines.
+- **Quick drafts**: write a spec JSON and run
   `python3 .claude/skills/pinterest-viral-empire/scripts/render_pin.py spec.json --out <dir>`
   This produces branded PNG text-overlay pins for quick drafts and A/B variants.
 - **Notion**: if the user runs the IntentionalEmpire Content OS, hand the pin pack to the `intentionalempire-content-os` skill to schedule it.

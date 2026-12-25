@@ -2,7 +2,7 @@
   "_note": "Single source of truth for Intentional Empire visuals. Same palette as references/brand-kit.md. Edit here and every script and template follows.",
   "brand": "Intentional Empire",
   "parent": "EmPressEmpire / Empower8 LLC",
-  "handle": "@intentionalempire",
+  "handle": "@intentional_empire",
   "colors": {
     "_foundation": "Midnight Navy is the page background (~75% of every page); Deep Sapphire for cards and panels",
     "midnight_navy": "#070A1A",
