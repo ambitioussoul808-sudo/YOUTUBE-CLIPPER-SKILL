@@ -772,8 +772,14 @@ def render(spec, out_dir, seed=11):
         a = int(220 * math.sin(math.pi * t) ** 0.8)
         fd.point((MX * S + i, ry * S), fill=a)
         fd.point((MX * S + i, ry * S + 1), fill=a)
-    tf = F("Fraunces-SemiBold.ttf", 36)
-    tracked(fd, (W * S / 2, 1332 * S), spec.get("tagline", "").upper(), tf, 255, 6.5, anchor_center=True)
+    tag, tsize, track = spec.get("tagline", "").upper(), 36, 6.5
+    while True:  # shrink long product names to fit inside the frame
+        tf = F("Fraunces-SemiBold.ttf", tsize)
+        if tracked_len(d, tag, tf, track) <= (W - 2 * MX - 20) * S or tsize <= 22:
+            break
+        tsize -= 1
+        track = max(3.0, track - 0.25)
+    tracked(fd, (W * S / 2, (1332 + (36 - tsize) * 0.5) * S), tag, tf, 255, track, anchor_center=True)
     hf = F("Arimo-Regular.ttf", 18)
     handle = BRAND["handle"].upper()
     hl = tracked_len(d, handle, hf, 5.5) / S

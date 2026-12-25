@@ -19,6 +19,7 @@ You cannot open, read or write Juno, and you cannot post to Pinterest. Never say
 | `scripts/render_deco_pin.py` | Renders Sovereign Deco Glow pins (1000 × 1500) from a JSON spec. |
 | `scripts/score_pins.py` | Ranks observed pins by save velocity and outlier ratio from a CSV. |
 | `assets/fonts/` | Fraunces and Arimo (SIL OFL 1.1, licences included). |
+| `references/offer-ladder.md` | The real products, prices and link anchors from intentionalempire.com, plus the proposed entry product per pillar. Use these names and anchors exactly. |
 | `references/juno-filing.md` | Filing Block shapes for pins, the one-time setup blocks, and field mappings. |
 | `references/viral-pattern-library.md` | The 12 pin archetypes, hook formulas, visual grammar. |
 | `references/research-playbook.md` | Where and how to find rising searches and outlier pins. |
@@ -39,7 +40,7 @@ Requirements: Python 3 with Pillow and numpy (`pip install pillow numpy`).
 2. **IntentionalEmpire only.** No other brands, frameworks or company names. Nothing involves Grief vs. UnRest or Primerica.
 3. **Pillars:** The loop; The filter and the evidence; The recode; The ledger; The sovereign year. Every pin belongs to exactly one.
 4. **Doctrine vocabulary, exactly:** the operator, the loop, familiar pain, the knowing circuit, the filter, the ledger, a receipt, the install.
-5. **CTA:** the pin's tagline names the pillar's entry product from the Offer Ladder, with The Sovereign Activation™ as the next step in the description, or the flagship directly. Every destination is on intentionalempire.com.
+5. **CTA:** the pin's tagline names the pillar's entry product from the Offer Ladder (exact names in `references/offer-ladder.md`; the Week Pack wins if it differs), with The Sovereign Activation™ as the next step in the description, or the flagship directly. Every destination is on intentionalempire.com, using the section anchors in `references/offer-ladder.md` (the site is a single page; `/learn/` paths don't exist). The Sovereign Activation™ is sold as The Sovereign Codex — Activation Edition.
 6. **No invented numbers, quotes or results.** Statistics only from Knowledge Hub rows marked Verified: Yes, cited.
 7. **Compliance pass** before Status moves to Approved for any money, health, nervous-system or numerology pin. **Do not file ledger-pillar pins as Approved** until the financial-licence guidance row in the Compliance Log is filled or marked not applicable. Say so if it is still open.
 8. **Disclosures live in the description, never on the image.** Use the Compliance Log's wording.

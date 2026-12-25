@@ -2,63 +2,63 @@
   {
     "name": "loop-1-prediction",
     "motif": "receipt",
-    "tagline": "The Loop Receipt",
+    "tagline": "Familiar Pain Field Guide",
     "headline": "The forecast never gets *written* _down._",
     "sub": "Question one: What do I predict will happen? Write the full sentence, then rate how certain you are."
   },
   {
     "name": "loop-2-avoidance",
     "motif": "hourglass",
-    "tagline": "The Loop Receipt",
+    "tagline": "Familiar Pain Field Guide",
     "headline": "The *delay* is _paying_ you something.",
     "sub": "Question two: What am I avoiding? Name the payoff. A reward you can name is a reward you can replace."
   },
   {
     "name": "loop-3-test",
     "motif": "steps",
-    "tagline": "The Loop Receipt",
+    "tagline": "Familiar Pain Field Guide",
     "headline": "One step *small* enough to be _tested._",
     "sub": "Question three: What is the smallest unproven step? Under ten minutes. A result you can see this week."
   },
   {
     "name": "pin-01-b02-p7",
     "motif": "thread",
-    "tagline": "Sovereign Starter Kit",
+    "tagline": "Sovereignty Starter Kit",
     "headline": "Each *return* to attention is a _rep._",
     "sub": "Pick one attention target. Notice when the mind leaves. Return without commentary."
   },
   {
     "name": "pin-02-b02-p8",
     "motif": "tally",
-    "tagline": "Sovereign Starter Kit",
+    "tagline": "Sovereignty Starter Kit",
     "headline": "Skip the *slogan.* Keep the _record._",
     "sub": "One cue, one new response, practiced in the same context for a week."
   },
   {
     "name": "pin-03-b03-p7",
     "motif": "nib",
-    "tagline": "RAS Evidence Journal",
+    "tagline": "The RAS Evidence Journal",
     "headline": "One *line* a day is the whole _practice._",
     "sub": "The cue, the choice, the cost and the next test. Write it when the moment passes."
   },
   {
     "name": "pin-04-b03-p8",
     "motif": "watch",
-    "tagline": "RAS Evidence Journal",
+    "tagline": "The RAS Evidence Journal",
     "headline": "Ten *minutes.* Read it _back._",
     "sub": "What repeated this week? What did it cost? What one variable will you test next?"
   },
   {
     "name": "pin-05-b04-p7",
     "motif": "fields",
-    "tagline": "Free Predatory Loan Decoder",
+    "tagline": "The Predatory Loan Decoder",
     "headline": "Four *fields.* Write them _down._",
     "sub": "APR. Fees rolled in. Total repayable. Term in months. Read them in that order."
   },
   {
     "name": "pin-06-b04-p8",
     "motif": "page",
-    "tagline": "Free Predatory Loan Decoder",
+    "tagline": "The Predatory Loan Decoder",
     "headline": "Read the *whole* page, not the _payment._",
     "sub": "APR, origination fee, prepayment penalty, late fee, total repayable over the full term."
   },
@@ -79,21 +79,21 @@
   {
     "name": "pin-09-b06-p7",
     "motif": "abacus",
-    "tagline": "Personal Year Guide",
+    "tagline": "Nine-Year Cycle: Personal Year Guide",
     "headline": "A *result* you can check by _hand._",
     "sub": "Arithmetic, not a message. Reproduce your own number before you read a single meaning."
   },
   {
     "name": "pin-10-b06-p8",
     "motif": "astrolabe",
-    "tagline": "Quantum Numerology Maps",
+    "tagline": "Quantum Numerology Map",
     "headline": "A *lens* for the season you already _lived._",
     "sub": "A vocabulary for patterns you already sense. The calendar stays yours."
   },
   {
     "name": "pin-11-b08-p6",
     "motif": "lines",
-    "tagline": "RAS Evidence Journal",
+    "tagline": "The RAS Evidence Journal",
     "headline": "One line *each.* Then choose one _action._",
     "sub": "What am I carrying? What would this year look like? What one action can I repeat weekly?"
   }
