@@ -1,0 +1,16 @@
+[
+  {
+    "name": "loop-1-prediction",
+    "headline": "The forecast never gets *written* _down._",
+    "sub": "Question one: What do I predict will happen? Write the full sentence, then rate how certain you are.",
+    "motif": "receipt",
+    "tagline": "The Loop Receipt"
+  },
+  {
+    "name": "ledger-yearly",
+    "headline": "Price it *yearly,* not _monthly._",
+    "sub": "List every recurring charge for one month. Price each one as a yearly total.",
+    "motif": "months",
+    "tagline": "Breathing Room"
+  }
+]

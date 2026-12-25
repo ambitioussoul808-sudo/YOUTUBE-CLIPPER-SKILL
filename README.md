@@ -28,3 +28,7 @@ python3 .claude/skills/pinterest-viral-empire/scripts/render_pin.py \
 ```
 
 **Principle:** copy the *pattern*, never the pin. Every remix passes a Transformation Test and a financial-compliance check.
+
+## Juno edition
+
+`.claude/skills/intentionalempire-pinterest-juno/` is the same pin engine rebuilt for the IntentionalEmpire Content OS, with GetJuno as the system of record. It reads the Week Pack, works only in the five pillars, renders numeral-free Sovereign Deco Glow pins and returns Filing Blocks for Juno. Upload `dist/intentionalempire-pinterest-juno.zip` to Claude (Customize → Skills) to use it outside this repo. Run `pin setup` first.
