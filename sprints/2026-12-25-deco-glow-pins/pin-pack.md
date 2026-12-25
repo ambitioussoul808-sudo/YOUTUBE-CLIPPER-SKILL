@@ -2,7 +2,7 @@
 
 **v2:** gold foil with glow, a deco arch window with a sunburst behind every drawing, an engraved rosette, gold dust and sparkles, a centred layout. **No numbers on any pin image**: no counters, background numerals or digits inside the drawings. The renderer warns if a spec's copy contains a numeral.
 
-The house style that fuses the **launch-plate method** (deco frame, engraved gold motif, wordmark, CTA asset at the foot) with the **carousel-slide method** (midnight-to-emerald glow, ivory Fraunces headline with two accent words, supporting line, ghost numeral, series counter, gold tagline over the handle).
+The house style that fuses the **launch-plate method** (deco frame, engraved gold motif, wordmark, CTA asset at the foot) with the **carousel-slide method** (midnight-to-emerald glow, ivory Fraunces headline with two accent words, supporting line, gold tagline over the handle).
 
 All pins are 2:3 at 1000 × 1500 px, in `pins/`. Re-render after any copy edit:
 `python3 .claude/skills/pinterest-viral-empire/scripts/render_deco_pin.py sprints/2026-12-25-deco-glow-pins/specs.json --out sprints/2026-12-25-deco-glow-pins/pins`
