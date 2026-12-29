@@ -16,9 +16,10 @@ You cannot open, read or write Juno, and you cannot post to Pinterest. Never say
 | File | Use |
 |---|---|
 | `brand.json` | Palette, fonts, handle, pin size. The only place colours live. |
-| `scripts/render_deco_pin.py` | Renders Sovereign Deco Glow pins (1000 × 1500) from a JSON spec. |
+| `scripts/render_law_pin.py` | **Default.** Renders pins to the locked Brand Law (Amendment 1): navy gradient, double hairline frame, gold constellations, Cormorant headline with one champagne italic word, teal icon in smoke, one green CTA pill, monogram + green handle footer. Lints numerals, em dashes, accent count and CTA wording. |
+| `scripts/render_deco_pin.py` | Superseded look (Sovereign Deco Glow); kept because the Brand Law renderer reuses its icon drawings. Do not publish its output. |
 | `scripts/score_pins.py` | Ranks observed pins by save velocity and outlier ratio from a CSV. |
-| `assets/fonts/` | Fraunces and Arimo (SIL OFL 1.1, licences included). |
+| `assets/fonts/` | Cormorant Garamond and DM Sans (the Brand Law families), plus the old Fraunces and Arimo files (SIL OFL 1.1, licences included). |
 | `references/offer-ladder.md` | The real products, prices and link anchors from intentionalempire.com, plus the proposed entry product per pillar. Use these names and anchors exactly. |
 | `references/juno-filing.md` | Filing Block shapes for pins, the one-time setup blocks, and field mappings. |
 | `references/viral-pattern-library.md` | The 12 pin archetypes, hook formulas, visual grammar. |
@@ -27,6 +28,9 @@ You cannot open, read or write Juno, and you cannot post to Pinterest. Never say
 | `templates/pin-spec.json` | Example render spec. |
 
 Requirements: Python 3 with Pillow and numpy (`pip install pillow numpy`).
+
+## Brand Law first
+If the `intentionalempire-brand-law` skill is available, load it before designing. Its Standing brand law beats this file, the masters and older packs. Pin CTAs come from its CTA map: Decode My Map, Run The Recode, Log My Evidence or Open The Codex. The Predatory Loan Decoder gets no CTA pill until the financial-licence row in the Compliance Log is filled. Never design anything involving Grief vs. UnRest.
 
 ## Before any task
 
@@ -65,7 +69,7 @@ For approved concepts:
    - `sub`: one supporting line taken from the description. Set `""` for headline only.
    - `motif`: receipt, hourglass, steps, thread, tally, nib, watch, fields, page, ledger, months, abacus, astrolabe, lines. Pick the one that draws the idea.
    - `tagline`: the entry product name.
-2. Render: `python3 scripts/render_deco_pin.py specs.json --out pins/` (add `--only NAME` for one pin).
+2. Render: `python3 scripts/render_law_pin.py specs.json --out pins/` (add `--only NAME` for one pin). Spec fields: `name`, `label` (board short name in caps), `headline` (exactly one `*accent*` word), `icon`, `cta` (one of the four CTA phrases, or `""`). Icons: the motif names plus funnel, envelope, moon, candle, scale, compass, pulse.
 3. Look at every PNG yourself (build a contact sheet). Check headline fit, motif clarity and the absence of numerals. Re-render after fixes.
 4. Show each pin with: Title (keyword-led, at most 100 characters), Description (2–3 sentences, 3–5 natural keywords, the next step to The Sovereign Activation™, the disclosure if needed), Board, Alt text, Destination URL, Pillar, Persona, Target question.
 5. After the user's yes, give one Content Library Filing Block per pin (`references/juno-filing.md`), then tell the user to upload each PNG to its row and schedule it in Pinterest.

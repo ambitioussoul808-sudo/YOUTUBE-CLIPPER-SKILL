@@ -1,0 +1,470 @@
+[
+ {
+  "name": "01-B01-P1",
+  "id": "B01-P1",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "The mistake isn't the problem. The *loop* is.",
+  "icon": "thread",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "02-B01-P2",
+  "id": "B01-P2",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "Willpower is the *wrong* tool.",
+  "icon": "steps",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "03-B01-P3",
+  "id": "B01-P3",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "Stop judging your character. Read the *record.*",
+  "icon": "ledger",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "04-B01-P4",
+  "id": "B01-P4",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "Familiar pain is not the same as *safe.*",
+  "icon": "receipt",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "05-B01-P5",
+  "id": "B01-P5",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "A dysregulated system chooses the *known* loop.",
+  "icon": "pulse",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "06-B01-P6",
+  "id": "B01-P6",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "The loop follows you to *work.*",
+  "icon": "tally",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "07-B01-P7",
+  "id": "B01-P7",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "*Relief* is the reward holding the loop.",
+  "icon": "hourglass",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "08-B01-P8",
+  "id": "B01-P8",
+  "label": "SELF-SABOTAGE LOOPS",
+  "headline": "A habit costs time. A loop *protects* something.",
+  "icon": "watch",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "09-B02-P1",
+  "id": "B02-P1",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "The *filter,* not the magnet.",
+  "icon": "funnel",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "10-B02-P2",
+  "id": "B02-P2",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "Repetition with *attention.* Nothing faster.",
+  "icon": "tally",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "11-B02-P3",
+  "id": "B02-P3",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "Small, same *cue,* every time.",
+  "icon": "lines",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "12-B02-P4",
+  "id": "B02-P4",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "Make it too small to *skip.*",
+  "icon": "steps",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "13-B02-P5",
+  "id": "B02-P5",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "What you rehearse becomes what you *notice.*",
+  "icon": "compass",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "14-B02-P6",
+  "id": "B02-P6",
+  "label": "NERVOUS SYSTEM TOOLS",
+  "headline": "The change looks like a *pause.*",
+  "icon": "pulse",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#entry"
+ },
+ {
+  "name": "15-B03-P1",
+  "id": "B03-P1",
+  "label": "FAILURE JOURNAL",
+  "headline": "A *record,* not a diary.",
+  "icon": "nib",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "16-B03-P2",
+  "id": "B03-P2",
+  "label": "FAILURE JOURNAL",
+  "headline": "Five entries show the *pattern.*",
+  "icon": "lines",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "17-B03-P3",
+  "id": "B03-P3",
+  "label": "FAILURE JOURNAL",
+  "headline": "*Evidence* over interpretation.",
+  "icon": "abacus",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "18-B03-P4",
+  "id": "B03-P4",
+  "label": "FAILURE JOURNAL",
+  "headline": "When did the urge *escalate?*",
+  "icon": "watch",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "19-B03-P5",
+  "id": "B03-P5",
+  "label": "FAILURE JOURNAL",
+  "headline": "Find the column that *repeats.*",
+  "icon": "ledger",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "20-B03-P6",
+  "id": "B03-P6",
+  "label": "FAILURE JOURNAL",
+  "headline": "Four fields. One weekly *scan.*",
+  "icon": "fields",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "21-B04-P1",
+  "id": "B04-P1",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "A low payment is not a *smaller* loan.",
+  "icon": "page",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "22-B04-P2",
+  "id": "B04-P2",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "Find the *number* behind the payment.",
+  "icon": "ledger",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "23-B04-P3",
+  "id": "B04-P3",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "The fee is *rarely* the one in the ad.",
+  "icon": "receipt",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "24-B04-P4",
+  "id": "B04-P4",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "Payment × months + fees − borrowed = *cost.*",
+  "icon": "abacus",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "25-B04-P5",
+  "id": "B04-P5",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "Four clauses to read before you *sign.*",
+  "icon": "fields",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "26-B04-P6",
+  "id": "B04-P6",
+  "label": "LOAN CONTRACT LITERACY",
+  "headline": "Side by side, the lower payment *loses.*",
+  "icon": "scale",
+  "cta": "",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "27-B05-P1",
+  "id": "B05-P1",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "Breathing room is a *number* first.",
+  "icon": "ledger",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "28-B05-P2",
+  "id": "B05-P2",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "An unknown total feels *larger* than it is.",
+  "icon": "envelope",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "29-B05-P3",
+  "id": "B05-P3",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "Sort by APR. Then check the *minimums.*",
+  "icon": "fields",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "30-B05-P4",
+  "id": "B05-P4",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "This *week,* not the whole year.",
+  "icon": "months",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "31-B05-P5",
+  "id": "B05-P5",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "One *specific* move inside a large system.",
+  "icon": "compass",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "32-B05-P6",
+  "id": "B05-P6",
+  "label": "FINANCIAL BREATHING ROOM",
+  "headline": "Fixed costs ÷ take-home pay = the *test.*",
+  "icon": "scale",
+  "cta": "Run The Recode",
+  "destination": "https://intentionalempire.com/#core"
+ },
+ {
+  "name": "33-B06-P1",
+  "id": "B06-P1",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "A timing *lens,* not a forecast.",
+  "icon": "astrolabe",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "34-B06-P2",
+  "id": "B06-P2",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "Archetypal timing *blueprint,* not prediction.",
+  "icon": "hourglass",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "35-B06-P3",
+  "id": "B06-P3",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "A lens for *reflection,* stated as such.",
+  "icon": "abacus",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "36-B06-P4",
+  "id": "B06-P4",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "One *question* per number, not one prophecy.",
+  "icon": "compass",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "37-B06-P5",
+  "id": "B06-P5",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "Useful *lens.* Not evidence. Not a forecast.",
+  "icon": "scale",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "38-B06-P6",
+  "id": "B06-P6",
+  "label": "PERSONAL YEAR GUIDE",
+  "headline": "The lens frames it. The calendar *measures* it.",
+  "icon": "months",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "39-B07-P1",
+  "id": "B07-P1",
+  "label": "IDENTITY SCIENCE",
+  "headline": "Knowing and *acting* are two different skills.",
+  "icon": "steps",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "40-B07-P2",
+  "id": "B07-P2",
+  "label": "IDENTITY SCIENCE",
+  "headline": "You don't argue with it. You change the *evidence.*",
+  "icon": "receipt",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "41-B07-P3",
+  "id": "B07-P3",
+  "label": "IDENTITY SCIENCE",
+  "headline": "Write the *standard.* Then act from it.",
+  "icon": "nib",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "42-B07-P4",
+  "id": "B07-P4",
+  "label": "IDENTITY SCIENCE",
+  "headline": "Reflection that ends in a *decision.*",
+  "icon": "compass",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "43-B07-P5",
+  "id": "B07-P5",
+  "label": "IDENTITY SCIENCE",
+  "headline": "Two weeks of lines beat a year of *thinking.*",
+  "icon": "tally",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "44-B08-P1",
+  "id": "B08-P1",
+  "label": "JOURNAL PROMPTS",
+  "headline": "Five questions. One page. Then *stop.*",
+  "icon": "lines",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "45-B08-P2",
+  "id": "B08-P2",
+  "label": "JOURNAL PROMPTS",
+  "headline": "Put the loop on paper. Let it *wait.*",
+  "icon": "moon",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "46-B08-P3",
+  "id": "B08-P3",
+  "label": "JOURNAL PROMPTS",
+  "headline": "When did you *pull back?*",
+  "icon": "watch",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "47-B08-P4",
+  "id": "B08-P4",
+  "label": "JOURNAL PROMPTS",
+  "headline": "No affirmations. One *decision.*",
+  "icon": "steps",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "48-B08-P5",
+  "id": "B08-P5",
+  "label": "JOURNAL PROMPTS",
+  "headline": "What number are you *avoiding?*",
+  "icon": "envelope",
+  "cta": "Log My Evidence",
+  "destination": "https://intentionalempire.com/#journals"
+ },
+ {
+  "name": "49-B09-P1",
+  "id": "B09-P1",
+  "label": "NERVOUS SYSTEM CARE",
+  "headline": "Skip the platitude. Say the *honest* sentence.",
+  "icon": "candle",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "50-B09-P2",
+  "id": "B09-P2",
+  "label": "NERVOUS SYSTEM CARE",
+  "headline": "Lower the volume. Then *decide.*",
+  "icon": "pulse",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "51-B09-P4",
+  "id": "B09-P4",
+  "label": "NERVOUS SYSTEM CARE",
+  "headline": "Date, one memory, one *sentence.*",
+  "icon": "nib",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ },
+ {
+  "name": "52-B09-P5",
+  "id": "B09-P5",
+  "label": "NERVOUS SYSTEM CARE",
+  "headline": "Rest is not a *reward.*",
+  "icon": "moon",
+  "cta": "Decode My Map",
+  "destination": "https://intentionalempire.com/#free"
+ }
+]
